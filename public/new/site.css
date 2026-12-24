@@ -562,3 +562,13 @@ img[src*="photo-habitat"] { object-position: 50% 36%; }
 .form-done.is-error { color: var(--dev); background: rgba(232, 131, 79, .1); border-color: rgba(232, 131, 79, .35); }
 .form-done a { color: inherit; border-bottom: 1px solid currentColor; }
 .note:empty { display: none; }
+
+/* Draw common icons consistently, even on phones with emoji arrows. */
+.arrow.diagonal {font-size:0}
+.arrow.diagonal::after {
+  content:"";display:inline-block;width:15px;height:15px;vertical-align:middle;
+  background:currentColor;
+  clip-path:polygon(17% 75%,75% 17%,29% 17%,29% 8%,92% 8%,92% 71%,83% 71%,83% 25%,25% 83%);
+}
+.film-play i {font-size:0}
+.film-play i::before {content:"";border-left:16px solid currentColor;border-block:10px solid transparent}

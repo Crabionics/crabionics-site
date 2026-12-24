@@ -1,5 +1,7 @@
 export const interests = [
   "Connected daily operations with AquaOS",
+  "Pond records with Crabee",
+  "Box operations with CrabDesk",
   "Controlled finishing",
   "Buyer / cluster partnership",
   "Research collaboration",

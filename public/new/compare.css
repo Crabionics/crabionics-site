@@ -1,0 +1,24 @@
+.lot-layout {display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:clamp(22px,6vw,108px);margin-top:32px}
+.lot-layout > * {min-width:0}
+.lot-layout p {font-size:14px;line-height:1.6}
+.lot-controls {display:flex;gap:18px;align-items:center}
+.lot-controls button {padding:10px 15px;min-height:44px;color:var(--teal);border:1px solid currentColor;border-radius:4px;font:600 15px var(--sans)}
+.lot-controls button:hover {background:var(--paper)}
+.lot-controls button:last-child {border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+.lot-fields fieldset {min-width:0;border:0;padding:0;margin:24px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+.lot-fields legend {font-weight:700;font-size:17px;padding:0 0 10px}
+.lot-fields label {display:flex;flex-direction:column;justify-content:space-between;color:var(--ink-soft);font-size:15px;min-width:0}
+.lot-fields input {display:block;background:var(--paper);font:500 18px var(--sans);color:var(--deep);padding:10px;width:100%;min-width:0;border:1px solid #799ca8;border-radius:5px;margin-top:5px}
+.lot-fields input:focus-visible {outline:2px solid var(--teal);outline-offset:1px}
+.lot-fields p {color:var(--ink-soft);margin:12px 0 0}
+.lot-out {background:linear-gradient(145deg,#093c49,#03151f 75%);color:var(--on-deep);padding:clamp(20px,3.4vw,58px);border-radius:14px}
+.lot-out .mono,.lot-out [data-mode],.lot-out dd {color:var(--aqua)}
+.lot-out p {margin:12px 0;color:var(--on-deep-soft)}
+.lot-out [data-warning] {color:#ffcc9b}
+.lot-out dl {margin:22px 0}
+.lot-out dl div {border-top:1px solid var(--line-deep);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;justify-content:space-between;padding:14px 0}
+.lot-out dt {font-size:15px}
+.lot-out dd {margin:0;font-size:clamp(20px,1.6vw,28px);font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.lot-out summary {cursor:pointer;font-size:16px;font-weight:600}
+.lot-out .btn.primary {margin-top:12px;background:var(--aqua);color:var(--deep);border:0}
+@media(max-width:900px){.lot-layout{grid-template-columns:1fr;gap:26px}.lot-fields fieldset{column-gap:10px}.lot-fields label{font-size:14px}}

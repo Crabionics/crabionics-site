@@ -1,7 +1,8 @@
 import { namespace, redis, storageConfigured } from "./registration-service";
 
-export const funnelEvents = ["view", "journey_click", "form_attempt", "verification_requested", "confirmed", "enquiry_sent"] as const;
-export const funnelPages = ["home", "producers", "aquaos", "demo", "early-access", "contact", "resources"] as const;
+export const funnelEvents = ["view", "journey_click", "form_attempt", "verification_requested", "confirmed", "enquiry_sent",
+  "demo_start", "audience_grower", "audience_finisher", "audience_buyer", "audience_research", "audience_programme"] as const;
+export const funnelPages = ["home", "producers", "aquaos", "demo", "early-access", "contact", "resources", "validation", "investors"] as const;
 export const funnelSources = ["direct", "youtube", "linkedin", "other"] as const;
 export async function recordFunnel(event: string, source: string, page: string) {
   if (!storageConfigured()) return;

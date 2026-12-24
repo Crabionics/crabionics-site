@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/new/site.css?v=16">
+<link rel="stylesheet" href="/new/site.css?v=18">
 <link rel="canonical" href="https://www.crabionics.com/contact">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Crabionics">
@@ -39,8 +39,9 @@
 				<span class="tag"><i></i>Choose a conversation</span>
 				<h2 class="rise">Bring the question<br><span class="accent">that matters to you.</span></h2>
 				<nav class="topics stagger" aria-label="Enquiry topics" style="margin-top: 26px">
-					<a href="#production" data-topic="production">Pond / finishing partnership <span class="arrow r">→</span></a>
-					<a href="#market" data-topic="market">Buyer / cluster requirements <span class="arrow r">→</span></a>
+					<a href="#production" data-topic="production">Pond partnership <span class="arrow r">→</span></a>
+					<a href="#finishing" data-topic="finishing">Finishing project <span class="arrow r">→</span></a>
+					<a href="#market" data-topic="market">Buyer / processor requirements <span class="arrow r">→</span></a>
 					<a href="#technical" data-topic="technical">Technical scope <span class="arrow r">→</span></a>
 					<a href="#research" data-topic="research">Research partnership <span class="arrow r">→</span></a>
 					<a href="#aquaos-beta" data-topic="aquaos-beta">AquaOS operator early-access interest <span class="arrow r">→</span></a>
@@ -55,12 +56,13 @@
 					</div>
 				</div>
 			</div>
-			<form class="form fade-up" aria-label="Partnership enquiry" novalidate>
+			<form id="topic-form" class="form fade-up" aria-label="Partnership enquiry" novalidate>
 				<div class="field full">
 					<label for="topic">What would you like to discuss?</label>
 					<select id="topic" name="topic">
-						<option value="production">Pond / finishing partnership</option>
-						<option value="market">Buyer / cluster requirements</option>
+						<option value="production">Pond partnership</option>
+						<option value="finishing">Finishing project</option>
+						<option value="market">Buyer / processor requirements</option>
 						<option value="technical">Technical scope</option>
 						<option value="research">Research partnership</option>
 						<option value="aquaos-beta">AquaOS operator early-access interest</option>
@@ -68,23 +70,23 @@
 						<option value="investors">Company / investment</option>
 					</select>
 				</div>
-				<div class="field"><label for="name">Your name <em>*</em></label><input id="name" name="name" autocomplete="name" required></div>
-				<div class="field"><label for="email">Email address <em>*</em></label><input id="email" name="email" type="email" autocomplete="email" required></div>
-				<div class="field"><label for="organisation">Organisation</label><input id="organisation" name="organisation" autocomplete="organization"></div>
-				<div class="field"><label for="region">Operating region <em>*</em></label><input id="region" name="region" placeholder="State / country" required></div>
-				<div class="field full"><label for="role">Your role <em>*</em></label><input id="role" name="role" placeholder="Pond grower, finishing operator, buyer, researcher…" required></div>
-				<div class="field full"><label for="message">Your setting and question <em>*</em></label><textarea id="message" name="message" placeholder="Tell us about your species, stock, current routines and what you would like to understand." required></textarea></div>
+				<div class="field"><label for="name">Your name <em>*</em></label><input id="name" name="name" maxlength="100" autocomplete="name" required></div>
+				<div class="field"><label for="email">Email address <em>*</em></label><input id="email" name="email" maxlength="254" type="email" autocomplete="email" required></div>
+				<div class="field"><label for="organisation">Organisation</label><input id="organisation" name="organisation" maxlength="150" autocomplete="organization"></div>
+				<div class="field"><label for="region">Operating region <em>*</em></label><input id="region" name="region" maxlength="100" placeholder="State / country" required></div>
+				<div class="field full"><label for="role">Your role <em>*</em></label><input id="role" name="role" maxlength="100" placeholder="Grower, buyer, researcher…" required></div>
+				<div class="field full"><label for="message">Your question <em>*</em></label><span id="topic-help" aria-live="polite" style="display:block;font-size:15px;line-height:1.5;color:var(--ink-soft)">What would you like to ask?</span><textarea id="message" name="message" aria-describedby="topic-help" minlength="10" maxlength="1500" required></textarea></div>
 				<div class="hp" aria-hidden="true"><label for="website">Leave this field empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
 				<div class="form-foot full">
 					<span>The details you send will be used to respond to your enquiry. <a href="/privacy">Privacy policy</a></span>
 					<button class="btn primary" type="submit">Send enquiry <span class="arrow">↗</span></button>
 				</div>
-				<p class="form-done" tabindex="-1" role="status">Preview only: this design page doesn’t send anything. On the live site this goes to the Crabionics team.</p>
+				<p class="form-done" tabindex="-1" role="status"></p>
 			</form>
 		</div>
 	</section>
 </main>
-<script src="/new/live.js"></script>
-<script src="/new/site.js?v=16"></script>
+<script src="/new/live.js?v=18"></script>
+<script src="/new/site.js?v=18"></script>
 </body>
 </html>

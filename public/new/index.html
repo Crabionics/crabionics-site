@@ -1,14 +1,36 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-3d">
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="/favicon.ico?v=claw-1" sizes="any">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Crabionics | Mud-crab aquaculture, connected</title>
-<meta name="description" content="Crabionics develops mud-crab habitats, RAS, sensing and AquaOS with CrabDesk, Crabee and Moltie software prototypes. Physical integration is in development.">
+<meta name="description" content="Follow a mud crab from a pond batch to a finishing box. Explore the AquaOS prototype, watch CrabDesk and Moltie, and see how the farming system fits together.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<script>
+// Decide before layout. Avoid downloading the 3D library on phones or reduced-motion visits.
+(() => {
+  if (innerWidth < 900 || innerHeight < 535 || matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      navigator.deviceMemory < 4 || navigator.hardwareConcurrency < 4) return;
+  const test = document.createElement('canvas');
+  let gl;
+  try { gl = test.getContext('webgl2') || test.getContext('webgl'); } catch { return; }
+  if (!gl) return;
+  gl.getExtension('WEBGL_lose_context')?.loseContext();
+  document.documentElement.classList.replace('no-3d', 'scene-pending');
+  const engine = document.createElement('script');
+  engine.src = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';
+  engine.async = true;
+  window.sceneReady = new Promise(resolve => {
+    const timeout = setTimeout(() => resolve(false), 6500);
+    engine.onload = () => { clearTimeout(timeout); resolve(!!window.THREE); };
+    engine.onerror = () => { clearTimeout(timeout); resolve(false); };
+  });
+  document.head.appendChild(engine);
+})();
+</script>
 <style>
 /* Layout concept: a descent into the water. Dark, immersive chapters carry the story;
    light "surface" chapters carry the reading and the next step. */
@@ -114,6 +136,7 @@ main, footer { position: relative; z-index: 1; }
 
 /* Five parts: pinned chapter */
 .system { position: relative; height: 720vh; }
+.scene-pending .system-pin {visibility:hidden}
 .system-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); padding: calc(var(--nav-h) + 20px) var(--gutter) 22px; }
 .system-title { position: absolute; left: var(--gutter); top: calc(var(--nav-h) + 22px); max-width: 680px; transition: opacity .5s, transform .5s; }
 .system-title h2 { font-size: clamp(38px, 5.6vw, 84px); margin-top: 12px; }
@@ -343,12 +366,124 @@ footer { background: var(--deep); color: var(--on-deep-soft); padding: clamp(44p
 .menu .menu-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; margin: 16px 0 24px; }
 .menu .menu-sub a { padding: 11px 0; border-bottom: 1px solid var(--line-deep); font-size: 15px; color: var(--on-deep-soft); }
 @media (max-width: 920px) { .nav-cta { display: none; } .menu-btn { display: grid; } }
+/* Keep the assembling WebGL scene on desktop. Give the lighter version its own opening. */
+.hero {position:relative;isolation:isolate}
+.hero-meta {font-size:11px}
+.hero-lede {max-width:60ch}
+.hero .btn {gap:15px;padding-inline:17px}
+.hero .hero-link {color:var(--aqua);font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:14px;width:fit-content;border-bottom:1px solid #6ce1da80;padding-bottom:4px}
+.hero-title {display:grid;gap:20px;justify-items:start}
+.hero-link .dot {width:7px;height:7px;background:var(--aqua);border-radius:50%;box-shadow:0 0 14px #6ce1da}
+.hero-art {display:none}
+.no-3d .hero-art {display:block;position:absolute;inset:0;z-index:-1;overflow:hidden;background:#03151f}
+.hero-art::after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#03151f 0%,rgba(3,21,31,.7) 27%,transparent 65%),linear-gradient(0deg,#03151f 0%,rgba(3,21,31,.76) 12%,transparent 63%,rgba(3,21,31,.78))}
+.hero-art::before {content:"";position:absolute;inset:0 0 0 20%;background:center 43%/cover url('/new/assets/crab-in-hands.jpg');mask-image:linear-gradient(90deg,transparent,black 40%)}
+@media(prefers-reduced-motion:no-preference){
+  .hero-title .dot {animation:pulse 3s infinite}
+  .hero-art::before {animation:arrive 2s ease-out both}
+  @keyframes arrive {from{opacity:.35;transform:scale(1.05)}to{opacity:1;transform:none}}
+}
+.nav:not(.solid){background:linear-gradient(#03151f99,transparent)}
+.nav.on-light:not(.solid){background:var(--sea-foam)}
+.part {scroll-margin-top:15px}
+.part p {font-size:clamp(15px,1.1vw,17px)}
+.no-3d .system .system-title p.sub {display:none}
+.no-3d .system-pin .rail {display:none}
+.no-3d .system-pin.enhanced {display:flex;flex-direction:column;align-items:stretch}
+.no-3d .enhanced .rail {display:grid;position:static;order:1;margin:32px 0 4px}
+.no-3d .enhanced .rail button {font-size:clamp(11px,1.5vw,15px);min-height:48px;letter-spacing:-.025em}
+.no-3d .enhanced .rail button::after {transition:width .4s}
+.no-3d .enhanced .part-copy {order:2;display:grid;align-items:start}
+.no-3d .enhanced .part {grid-area:1 / 1;min-width:0;display:flex;flex-direction:column;align-items:start;border:none;overflow:visible;background:none;padding:0;justify-content:center}
+.no-3d .enhanced .part:not(.on) {visibility:hidden;opacity:0;pointer-events:none;transition:none}
+.no-3d .enhanced .part::before {width:100%;margin:0 0 21px;border-radius:5px;background-position:center}
+.no-3d .enhanced .part .tag {margin-top:12px}
+.no-3d .enhanced .part a {max-width:100%}
+.no-3d .enhanced .part .role-inline {display:none}
+.no-3d .enhanced .part h3 {font-size:clamp(25px,3vw,42px)}
+.no-3d .who,.who {padding-block:clamp(48px,6vw,95px)}
+.partner-section {background:#c9dde2;color:var(--ink);--on-deep-soft:#34576a;--line-deep:rgba(10,52,77,.19);--aqua:#06605f}
+.partner-section.who::before {display:none}
+.partner-section .who-row:hover .arrow {color:white}
+.partner-section .who-row {padding-block:17px}
+.partner-section .who-row:focus-visible {outline-color:#06605f}
+.partner-section .who-row strong {font-size:clamp(22px,2vw,29px)}
+.partner-section .tag {color:#055e60;border-color:#06605f66;background:transparent}
+.partner-section .text-links a {color:#065a60}
+@media(min-width:821px){
+  .no-3d .enhanced .part {position:relative;padding-left:55%;min-height:clamp(340px,29vw,560px)}
+  .no-3d .enhanced .part::before {position:absolute;inset:0 auto 0 0;width:51%;height:100%;margin:0}
+  .no-3d .enhanced .part[data-i="4"]::before{background-size:contain;background-repeat:no-repeat}
+}
+@media(max-width:980px) {
+  .hero-foot {grid-template-columns:1fr;gap:22px}
+  .hero-actions .btn {flex-grow:0}
+}
+@media(max-width:700px) {
+  .hero {padding-top:calc(var(--nav-h) + 14px);padding-bottom:clamp(22px,4svh,46px);gap:19px}
+  .hero-meta {font-size:10px;letter-spacing:.1em}
+  .hero-meta span:last-child {display:none}
+  .hero-title {gap:16px;padding-top:clamp(150px,27svh,350px)}
+  .hero h1 {font-size:clamp(27px,9.1vw,59px);line-height:1.08}
+  .hero-art::before {inset:0 0 22%;mask-image:none;background-position:center 42%;background-size:max(110%,73svh) auto;background-repeat:no-repeat}
+  .hero-art::after {background:linear-gradient(0deg,#03151f 0%,#03151f 29%,rgba(3,21,31,.85) 42%,rgba(3,21,31,.09) 62%,rgba(3,21,31,.05) 77%,rgba(3,21,31,.9) 96%,#03151f)}
+  .hero .hero-link {font-size:14px;color:#91f7ef;text-shadow:0 1px 6px #03151f}
+  .hero-lede {font-size:16px}
+  .hero-actions {display:grid;gap:10px}
+  .hero-actions .btn {min-height:49px;padding:12px 15px}
+  .partner-section .who-row {grid-template-columns:19px minmax(0,1fr) auto;column-gap:8px}
+  .partner-section .who-row strong {font-size:20px}
+  .partner-section .who-row .d {font-size:14px}
+  .no-3d .enhanced .rail {gap:3px}
+  .no-3d .enhanced .rail button {font-size:clamp(9.5px,2.96vw,13px)}
+  .no-3d .enhanced .part-copy {margin-top:12px}
+  .no-3d .enhanced .part {justify-content:flex-start}
+  .no-3d .system {padding-top:46px}
+  .no-3d .enhanced .part .tag {font-size:11px}
+}
+@media(max-height:680px) and (min-width:900px){
+  .part h3 {font-size:31px}
+  .part-copy {width:min(480px,42vw)}
+}
+/* Draw common icons consistently, even on phones with emoji arrows. */
+.arrow.diagonal {font-size:0}
+.arrow.diagonal::after {
+  content:"";display:inline-block;width:15px;height:15px;vertical-align:middle;
+  background:currentColor;
+  clip-path:polygon(17% 75%,75% 17%,29% 17%,29% 8%,92% 8%,92% 71%,83% 71%,83% 25%,25% 83%);
+}
+.film-play i {font-size:0}
+.film-play i::before {content:"";border-left:16px solid currentColor;border-block:10px solid transparent}
+.hero .btn .play-symbol {width:0;height:0;border-left:10px solid var(--aqua);border-block:6px solid transparent}
+.hero-measures {display:none}
+@media (min-width:701px){.hero-title{position:relative}.hero-measures{position:absolute;left:0;bottom:calc(100% + 18px)}}
+.no-3d .hero-measures {
+  display:flex;align-items:center;gap:11px;color:#d8fafb;
+  text-shadow:0 1px 4px #03151f;background:#03151fbb;border-left:2px solid var(--aqua);
+  font:400 11px/1.5 var(--mono);padding:8px 12px;letter-spacing:.04em;
+}
+.hero-measures i {width:clamp(18px,6vw,46px);height:1px;background:var(--aqua);position:relative;transform-origin:left}
+.hero-measures i::after {content:"";position:absolute;right:0;top:-2px;width:5px;height:5px;border-radius:50%;background:var(--aqua)}
+@media(max-width:700px) {
+  .no-3d .hero-measures {font-size:clamp(9px,2.66vw,11px);gap:8px;white-space:nowrap;padding:6px 9px}
+  .hero-title {padding-top:clamp(104px,21svh,310px)}
+  .hero-art::before {mask-image:linear-gradient(0deg,#000 78%,transparent 90%)}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .hero-measures {animation:fade .55s .35s both}
+  .hero-measures i {animation:join 1s .6s both}
+  .hero-measures span:last-child {animation:fade .55s 1.4s both}
+  .no-3d .enhanced .part.on::before {animation:part-enter .5s var(--ease) both}
+  @keyframes join {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @keyframes part-enter {from{opacity:.15;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+}
+.system-pin::before {width:min(690px,60vw);background:linear-gradient(270deg,rgba(3,21,31,.94) 38%,rgba(3,21,31,.78) 68%,transparent)}
 </style>
 <link rel="canonical" href="https://www.crabionics.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Crabionics">
 <meta property="og:title" content="Crabionics | Mud-crab aquaculture, connected">
-<meta property="og:description" content="Crabionics develops mud-crab habitats, RAS, sensing and AquaOS with CrabDesk, Crabee and Moltie software prototypes. Physical integration is in development.">
+<meta property="og:description" content="Follow a mud crab from a pond batch to a finishing box. Explore the AquaOS prototype, watch CrabDesk and Moltie, and see how the farming system fits together.">
 <meta property="og:url" content="https://www.crabionics.com/">
 <meta property="og:image" content="https://www.crabionics.com/new/assets/crabionics-launch-og.png">
 <meta property="og:image:width" content="1200">
@@ -394,6 +529,8 @@ footer { background: var(--deep); color: var(--on-deep-soft); padding: clamp(44p
   ]
 }
 </script>
+<link rel="stylesheet" href="/new/record.css">
+<script src="/new/record.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main-content">Skip to content</a>
@@ -405,50 +542,104 @@ footer { background: var(--deep); color: var(--on-deep-soft); padding: clamp(44p
 	<a class="brand" href="/" aria-label="Crabionics"><svg class="claw" viewBox="4 8 86 88" aria-hidden="true"><path d="M88 36C81 15 57 5 36 11C12 18 3 43 7 63C11 83 31 95 52 93C67 92 80 81 84 64C77 70 69 73 62 72L60 64L53 70C41 67 34 54 38 42C42 31 53 27 62 29L62 37L70 31C76 32 82 34 88 36Z"/></svg><span aria-hidden="true">RABIONICS</span></a>
 	<nav class="nav-links" aria-label="Main">
 		<a href="/system">Technology</a>
-		<a href="/producers">Producers</a>
+		<a href="#partners">Partners</a>
 		<a href="/aquaos">AquaOS</a>
 		<a href="/validation">Research</a>
 		<a href="/resources">Resources</a>
 		<a href="/company">Company</a>
 	</nav>
 	<div class="nav-end">
-		<a class="nav-cta" href="/contact#production">Discuss a project <span class="arrow">↗</span></a>
+		<a class="nav-cta" href="/contact#production">Discuss a project <span class="arrow diagonal" aria-hidden="true"></span></a>
 		<button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i></button>
 	</div>
 </header>
 <nav class="menu" id="menu" aria-label="Mobile">
-	<a href="/system">Technology<span class="arrow">↗</span></a>
-	<a href="/producers">Producers<span class="arrow">↗</span></a>
-	<a href="/aquaos">AquaOS<span class="arrow">↗</span></a>
-	<a href="/validation">Research<span class="arrow">↗</span></a>
-	<a href="/resources">Resources<span class="arrow">↗</span></a>
-	<a href="/company">Company<span class="arrow">↗</span></a>
+	<a href="/system">Technology<span class="arrow diagonal" aria-hidden="true"></span></a>
+	<a href="#partners">Partners<span class="arrow diagonal" aria-hidden="true"></span></a>
+	<a href="/aquaos">AquaOS<span class="arrow diagonal" aria-hidden="true"></span></a>
+	<a href="/validation">Research<span class="arrow diagonal" aria-hidden="true"></span></a>
+	<a href="/resources">Resources<span class="arrow diagonal" aria-hidden="true"></span></a>
+	<a href="/company">Company<span class="arrow diagonal" aria-hidden="true"></span></a>
 	<div class="menu-sub">
 		<a href="/solutions/habitat">Habitat</a><a href="/solutions/crabsense">CrabSense</a>
 		<a href="/solutions/crabpod">CrabPod</a><a href="/solutions">All solutions</a>
 		<a href="/demo">Product film</a><a href="/early-access">Early access</a>
 		<a href="/investors">Investors</a><a href="/contact">Contact</a>
 	</div>
-	<a class="btn primary" href="/contact#production">Discuss a project <span class="arrow">↗</span></a>
+	<a class="btn primary" href="/contact#production">Discuss a project <span class="arrow diagonal" aria-hidden="true"></span></a>
 </nav>
 
 <main id="main-content">
 	<section class="hero" data-tone="deep">
-		<div class="hero-meta mono"><span>Mud-crab aquaculture / Crabionics</span><span>Biology × Engineering × Software</span></div>
-		<h1>
+		<div class="hero-art" aria-hidden="true"></div>
+		<div class="hero-meta mono"><span>Mud-crab aquaculture &nbsp; / &nbsp; Odisha, India</span><span>Biology × Engineering × Software</span></div>
+		<div class="hero-title">
+			<div class="hero-measures"><span>SAMPLE · 92 POND DAYS</span><i></i><span>52 DAYS IN BOX</span></div>
+      <a class="hero-link" href="#connected-record"><span class="dot"></span>Follow one crab from pond to box <span class="arrow down" aria-hidden="true">↓</span></a>
+      <h1>
 			<span class="reveal-line"><span>Built around the crab.</span></span>
 			<span class="reveal-line"><span class="tint">Connected by design.</span></span>
 		</h1>
+		</div>
 		<div class="hero-foot">
 			<div class="hero-lede">
-				<p>Modular habitats, recirculating water, sensing and local equipment—being developed together with AquaOS.</p>
+				<p>We build mud-crab farming systems and software that connect pond records, individual crab care and buyer requirements.</p>
 			</div>
 			<div class="hero-actions">
 				<a class="btn primary" href="#connected-system">Explore the connected system <span class="arrow down">↓</span></a>
-				<a class="btn ghost" href="/contact#production">Discuss a project <span class="arrow">↗</span></a>
+				<a class="btn ghost" href="/demo"><span class="play-symbol" aria-hidden="true"></span> Watch the 85-second demo</a>
 			</div>
 		</div>
 	</section>
+
+	<div id="aquaos-core">
+<section class="trace" id="connected-record" aria-labelledby="trace-title" data-tone="deep" data-sample-record>
+  <div class="trace-copy">
+    <span class="mono">AquaOS &nbsp; / &nbsp; Interactive example</span>
+    <h2 id="trace-title">One pond batch.<span>One crab’s story.</span></h2>
+    <p>A pond farmer records a batch in Crabee. A finishing operator records each crab in CrabDesk. AquaOS connects the two histories.</p>
+    <details>
+      <summary>Can we measure this crab’s growth in the pond?</summary>
+      <p>The first individual weight comes from intake. We can follow its pond batch, but we cannot calculate its earlier growth from these records.</p>
+    </details>
+    <a href="/aquaos#capabilities">Explore the software <span class="arrow diagonal" aria-hidden="true"></span></a>
+  </div>
+  <div class="trace-sheet">
+    <div class="trace-heading"><b>Crab A</b><span class="mono">Sample data · Prototype</span></div>
+    <div class="trace-tabs" role="group" aria-label="Choose a production stage">
+      <button type="button" aria-pressed="false" data-seen>Pond</button>
+      <button type="button" aria-pressed="false" data-seen>Transfer</button>
+      <button type="button" aria-pressed="true" data-seen>Finishing</button>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="trace-readings">
+        <div><small data-reading>Intake weight</small><b data-reading>425.1 g</b></div>
+        <div><small data-reading>Latest weight</small><b data-reading>475.9 g</b></div>
+      </div>
+      <p class="trace-detail" data-reading>Across 52 days in the finishing unit, the operator recorded one moult. The two readings show a 50.8 g change in weight.</p>
+      <p class="trace-source" data-reading>CrabDesk &nbsp;/&nbsp; Box A, weight and moult records</p>
+    </div>
+  </div>
+</section>
+	</div>
+
+<section class="who partner-section" id="partners" data-tone="light">
+  <div class="split">
+    <div class="sec-copy">
+      <span class="mono">Production partners</span>
+      <h2 class="rise">From pond <span class="accent">to buyer.</span></h2>
+      <p class="lede">A farmer can sell directly from a pond. Some crabs may suit a separate finishing facility. The buyer’s grade, the cost of care and the time to harvest all matter.</p>
+      <div class="text-links"><a href="/producers#compare">Compare the two routes <span class="arrow diagonal" aria-hidden="true"></span></a></div>
+    </div>
+    <div class="who-list stagger">
+      <a class="who-row glow" data-audience="grower" href="/producers#pond-production"><span class="n">01</span><strong>Pond growers</strong><span class="d">Try assisted pond records</span><span class="arrow diagonal" aria-hidden="true"></span></a>
+      <a class="who-row glow" data-audience="finisher" href="/producers#controlled-finishing"><span class="n">02</span><strong>Finishing operators</strong><span class="d">Explore individual crab care</span><span class="arrow diagonal" aria-hidden="true"></span></a>
+      <a class="who-row glow" data-audience="buyer" href="/producers#buyer-requirements"><span class="n">03</span><strong>Buyers and processors</strong><span class="d">Share a grade, volume and delivery window</span><span class="arrow diagonal" aria-hidden="true"></span></a>
+      <a class="who-row glow" data-audience="research" href="/validation#questions"><span class="n">04</span><strong>Researchers</strong><span class="d">Propose a comparison</span><span class="arrow diagonal" aria-hidden="true"></span></a>
+      <a class="who-row glow" data-audience="programme" href="/producers#cluster"><span class="n">05</span><strong>Programme teams</strong><span class="d">Plan a farmer cluster</span><span class="arrow diagonal" aria-hidden="true"></span></a>
+    </div>
+  </div>
+</section>
 
 	<section class="inside" data-tone="deep">
 		<div class="inside-head mono"><span>Inside the production environment</span><span>Conceptual render · not a site photograph</span></div>
@@ -457,8 +648,8 @@ footer { background: var(--deep); color: var(--on-deep-soft); padding: clamp(44p
 				<source media="(max-width: 920px)" srcset="/new/assets/ras-tall.jpg?v=plant">
 				<img id="photo" src="/new/assets/ras-wide.jpg?v=pod" alt="Conceptual 3D render of blue drawer habitat towers beside a treatment line of collection tanks, pumps, a protein skimmer and a sand filter." loading="lazy">
 			</picture>
-			<a class="hot hot-1" href="#connected-system" data-go="0"><i></i>Individual habitats <span class="arrow">↗</span></a>
-			<a class="hot hot-2" href="#connected-system" data-go="1"><i></i>Water infrastructure <span class="arrow">↗</span></a>
+			<a class="hot hot-1" href="#connected-system" data-go="0"><i></i>Individual habitats <span class="arrow diagonal" aria-hidden="true"></span></a>
+			<a class="hot hot-2" href="#connected-system" data-go="1"><i></i>Water infrastructure <span class="arrow diagonal" aria-hidden="true"></span></a>
 			<div class="photo-caption">
 				<span class="mono">The physical foundation</span>
 				<h2>Individual crab habitats.<br>Shared water treatment.</h2>
@@ -480,14 +671,14 @@ footer { background: var(--deep); color: var(--on-deep-soft); padding: clamp(44p
 					<h3>Individual habitats for daily care.</h3>
 					<p>One crab, one compartment. Teams can feed, check and handle each crab while reducing direct contact between animals. The design follows the crab’s size and production stage.</p>
 					<span class="role-inline mono">Individual care &amp; observation</span>
-					<a href="/solutions/habitat">Explore the habitat <span class="arrow">↗</span></a>
+					<a href="/solutions/habitat">Explore the habitat <span class="arrow diagonal" aria-hidden="true"></span></a>
 				</article>
 				<article class="part" data-i="1" data-role="Circulation &amp; treatment">
 					<span class="mono num">02 / The water</span>
 					<h3>Recirculate and treat the water.</h3>
-					<p>Water from every habitat drains to collection tanks, passes through filtration, skimming and UV, and returns treated water. Treatment performance must be checked. Treatment is sized to each site and its stock.</p>
+					<p>Water circulates between habitats and a treatment system designed for the route and stock load. Solids removal, biofiltration and disinfection are selected and tested together with flow, maintenance and recovery.</p>
 					<span class="role-inline mono">Circulation &amp; treatment</span>
-					<a href="/system#water">Follow the water system <span class="arrow">↗</span></a>
+					<a href="/system#water">Follow the water system <span class="arrow diagonal" aria-hidden="true"></span></a>
 				</article>
 				<article class="part" data-i="2" data-role="Measurements in context">
 					<span class="mono num">03 / The observation</span>
@@ -495,23 +686,23 @@ footer { background: var(--deep); color: var(--on-deep-soft); padding: clamp(44p
 					<p>CrabSense is being developed to link each reading to the unit and stock it describes. Sensors need calibration and upkeep, so they work alongside manual checks.</p>
 					<span class="tag dev"><i></i>In development</span>
 					<span class="role-inline mono">Measurements in context</span>
-					<a href="/solutions/crabsense">Explore CrabSense <span class="arrow">↗</span></a>
+					<a href="/solutions/crabsense">Explore CrabSense <span class="arrow diagonal" aria-hidden="true"></span></a>
 				</article>
 				<article class="part" data-i="3" data-role="Local equipment connection">
 					<span class="mono num">04 / The response</span>
 					<h3>Link operators with equipment.</h3>
-					<p>CrabPod is being developed to connect local equipment with operator workflows. Command acknowledgement and independent state feedback are validation goals; completed integration is not implied.</p>
+					<p>CrabPod is being developed to connect local equipment with operator workflows. We plan to check both the command and the actual equipment response.</p>
 					<span class="tag dev"><i></i>In development</span>
 					<span class="role-inline mono">Local equipment connection</span>
-					<a href="/solutions/crabpod">Explore CrabPod <span class="arrow">↗</span></a>
+					<a href="/solutions/crabpod">Explore CrabPod <span class="arrow diagonal" aria-hidden="true"></span></a>
 				</article>
 				<article class="part" data-i="4" data-role="Records &amp; decision support">
-					<span class="mono num">05 / The intelligence</span>
-					<h3>Connect records. Support decisions.</h3>
-					<p>AquaOS brings together Crabee for pond management and CrabDesk for RAS and crab-box operations, with shared Moltie assistance. These are functional software prototypes. Predictive capabilities and physical sensor-to-control integration require further development and validation.</p>
+					<span class="mono num">05 / The operating core</span>
+					<h3>Connect pond and box records.</h3>
+					<p>The AquaOS prototype connects the original pond batch to each crab’s weights, moults and water records in a finishing unit. Moltie helps teams explore those records.</p>
 					<span class="tag"><i></i>Software prototypes · integration in development</span>
 					<span class="role-inline mono">Records &amp; decision support</span>
-					<a href="/aquaos">Explore AquaOS <span class="arrow">↗</span></a>
+					<a href="/aquaos">Explore AquaOS <span class="arrow diagonal" aria-hidden="true"></span></a>
 				</article>
 			</div>
 			<div class="part-role"><b id="roleText">Individual care &amp; observation</b></div>
@@ -526,58 +717,43 @@ footer { background: var(--deep); color: var(--on-deep-soft); padding: clamp(44p
 	</section>
 
 	<div class="surface-zone" id="surfaceZone">
-	<section class="surface who" data-tone="light">
-		<div class="split">
-		<div class="sec-copy">
-			<span class="tag"><i></i>Who we work with</span>
-			<h2 class="rise"><span class="rise-line"><span>From pond <span class="accent">to</span> buyer</span></span></h2>
-			<p class="lede">The same habitats, water and records serve everyone in the chain, from the first stocking to the crab a buyer receives.</p>
-		</div>
-		<div class="who-list stagger">
-			<a class="who-row glow" href="/producers#pond-production"><span class="n">01</span><strong>Pond production</strong><span class="d">Growers &amp; operating teams</span><span class="arrow">↗</span></a>
-			<a class="who-row glow" href="/producers#controlled-finishing"><span class="n">02</span><strong>Controlled finishing</strong><span class="d">Intake, habitat &amp; daily care</span><span class="arrow">↗</span></a>
-			<a class="who-row glow" href="/producers#buyer-requirements"><span class="n">03</span><strong>Buyer &amp; cluster partnerships</strong><span class="d">Condition, quantity &amp; timing</span><span class="arrow">↗</span></a>
-		</div>
-		</div>
-	</section>
-
 	<section class="research" data-tone="light">
 		<div class="split">
 		<div class="sec-copy">
 			<span class="tag"><i></i>Research &amp; development</span>
 			<h2 class="rise"><span class="rise-line"><span>What we’re</span></span><span class="rise-line"><span class="accent" style="--d: 120">working on</span></span></h2>
-			<p class="lede">Funded research and biological trials sit behind every part of the system. Here is where each one stands.</p>
+			<p class="lede">Our hatchery research and our grow-out demonstration have separate objectives. Here is what we plan to test in each.</p>
 			<div class="text-links">
-				<a href="/validation">Research and validation <span class="arrow">↗</span></a>
-				<a href="/resources">Practical guides <span class="arrow">↗</span></a>
+				<a href="/validation">Research and validation <span class="arrow diagonal" aria-hidden="true"></span></a>
+				<a href="/resources">Practical guides <span class="arrow diagonal" aria-hidden="true"></span></a>
 			</div>
 		</div>
 		<div class="cards stagger">
 			<article class="card glow">
 				<span class="big">IHMS</span>
 				<div><h3>Monitoring and control research</h3>
-				<p>Funded through BIRAC, building the sensing and control behind CrabSense and CrabPod.</p></div>
+				<p>BIRAC BIG supports our IHMS research on monitoring and automation in mud-crab hatcheries.</p></div>
 				<span class="tag"><i></i>Funded</span>
 			</article>
 			<article class="card glow">
-				<span class="big">Trials</span>
-				<div><h3>Biological trials</h3>
-				<p>Testing habitats, feeding and daily care on the crab itself, alongside the engineering.</p></div>
-				<span class="tag"><i></i>Under way</span>
+				<span class="big">100</span>
+				<div><h3>KIIT system demonstration</h3>
+				<p>We plan to test water systems, sensing and software in 50 soft-shell and 50 grow-out boxes. We will test our own habitat designs separately.</p></div>
+				<span class="tag dev"><i></i>Planned</span>
 			</article>
 			<article class="card glow">
 				<span class="big">600</span>
 				<div><h3>Box validation facility</h3>
-				<p>A controlled-finishing facility to prove the whole system at production scale.</p></div>
+				<p>A proposed finishing pilot would measure survival, buyer acceptance and cost per accepted kilogram. A 3,000-box cluster remains a future option.</p></div>
 				<span class="tag dev"><i></i>Proposed</span>
 			</article>
 		</div>
 		</div>
 		<div class="backers">
 			<span class="mono">Incubation &amp; research support</span>
-			<div class="backer"><img src="/new/assets/kiit-tbi.png" alt="" loading="lazy"><div><b>KIIT-TBI</b><small>Technology incubation</small></div></div>
-			<div class="backer"><img src="/new/assets/birac-big.png" alt="" loading="lazy"><div><b>BIRAC / IHMS</b><small>Funded research</small></div></div>
-			<div class="backer"><img src="/new/assets/dpiit-startup-india.png" alt="" loading="lazy"><div><b>DPIIT</b><small>Startup recognition</small></div></div>
+			<div class="backer"><img width="200" height="200" src="/new/assets/kiit-tbi.png" alt="" loading="lazy"><div><b>KIIT-TBI</b><small>Technology incubation</small></div></div>
+			<div class="backer"><img width="220" height="148" src="/new/assets/birac-big.png" alt="" loading="lazy"><div><b>BIRAC / IHMS</b><small>Funded research</small></div></div>
+			<div class="backer"><img width="225" height="225" src="/new/assets/dpiit-startup-india.png" alt="" loading="lazy"><div><b>DPIIT</b><small>Startup recognition</small></div></div>
 		</div>
 	</section>
 
@@ -586,17 +762,17 @@ footer { background: var(--deep); color: var(--on-deep-soft); padding: clamp(44p
 	<section class="film" id="film" data-tone="deep">
 		<div class="film-grid">
 			<div class="film-copy">
-				<span class="tag"><i></i>AquaOS · functional software prototypes</span>
+				<span class="tag"><i></i>Working software · Demo records</span>
 				<h2 class="rise"><span class="rise-line"><span>CrabDesk <span class="plus">+</span> Moltie</span></span></h2>
-				<p class="lede">Run RAS grow-out from one screen, and explore Moltie responses to questions about available farm records. The demonstration uses sample records and shows supporting sources.</p>
+				<p class="lede">How many crabs are in the unit? How many boxes are free? Watch Moltie answer from the operator’s records and show its sources.</p>
 				<ul class="film-points">
 					<li>Intake, batches and habitats</li>
 					<li>Sampling and water tests</li>
 					<li>Answers with their sources</li>
 				</ul>
 				<div class="film-actions">
-					<a class="btn primary" href="/early-access#register">Register interest <span class="arrow">↗</span></a>
-					<a class="btn ghost" href="/aquaos">About AquaOS <span class="arrow">↗</span></a>
+					<a class="btn primary" href="/early-access?product=crabdesk#register">Register interest <span class="arrow diagonal" aria-hidden="true"></span></a>
+					<a class="btn ghost" href="/aquaos">About AquaOS <span class="arrow diagonal" aria-hidden="true"></span></a>
 				</div>
 			</div>
 			<div class="film-media">
@@ -604,7 +780,7 @@ footer { background: var(--deep); color: var(--on-deep-soft); padding: clamp(44p
 					<img src="/new/assets/poster-v2-desktop.webp" alt="CrabDesk product film: actual Moltie stock-count answer and its source links, using demo records." loading="lazy">
 					<button class="film-play" id="filmPlay" type="button"><i aria-hidden="true">▶</i>Watch the product film<span class="mono">85 seconds · Sound on</span></button>
 				</div>
-				<p class="note">Real CrabDesk screens with demo records. Crabee is the separate pond-management prototype. Hardware integration needs separate validation.</p>
+				<p class="note">The film uses sample records. <a href="/demo#film-guide" style="text-decoration:underline">Read the walkthrough</a>.</p>
 			</div>
 		</div>
 	</section>
@@ -613,10 +789,10 @@ footer { background: var(--deep); color: var(--on-deep-soft); padding: clamp(44p
 		<span class="tag"><i></i>Start a conversation</span>
 		<h2 class="rise"><span class="rise-line"><span>Planning a <span class="accent" style="white-space: nowrap">mud-crab</span> project?</span></span></h2>
 		<div class="close-row">
-			<p>Tell us where you farm, your production stage and what you need help with. We’ll reply with what fits.</p>
+			<p>Share your farm setting, buying requirements or research question. We’ll explore what a pilot could measure.</p>
 			<div class="close-actions">
-				<a class="btn primary" href="/contact#production">Discuss a project <span class="arrow">↗</span></a>
-				<a class="btn ghost" href="/early-access#register">Register interest <span class="arrow">↗</span></a>
+				<a class="btn primary" href="/contact#production">Discuss a project <span class="arrow diagonal" aria-hidden="true"></span></a>
+				<a class="btn ghost" href="/early-access?product=crabdesk#register">Register interest <span class="arrow diagonal" aria-hidden="true"></span></a>
 			</div>
 		</div>
 	</section>
@@ -631,7 +807,7 @@ footer { background: var(--deep); color: var(--on-deep-soft); padding: clamp(44p
 		<div class="foot-col">
 			<span class="mono">Explore</span>
 			<a href="/solutions">Solutions</a>
-			<a href="/producers">Producers</a>
+			<a href="#partners">Partners</a>
 			<a href="/aquaos">AquaOS</a>
 			<a href="/demo">Product film</a>
 			<a href="/early-access">Early access</a>
@@ -654,10 +830,9 @@ footer { background: var(--deep); color: var(--on-deep-soft); padding: clamp(44p
 	</div>
 </footer>
 
-<script src="/new/live.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="/new/live.js?v=18"></script>
 <script>
-(() => {
+(async () => {
 	const snap = location.search.includes('snap');   // test mode: no easing, so each scene can be checked still
 	if (snap) document.documentElement.classList.add('snap');
 	const snapAt = new URLSearchParams(location.search).get('at');
@@ -665,17 +840,7 @@ footer { background: var(--deep); color: var(--on-deep-soft); padding: clamp(44p
 	const snapOnly = new URLSearchParams(location.search).get('only');
 	if (snapOnly) { document.documentElement.classList.add('snap-only'); document.querySelectorAll(snapOnly).forEach(e => e.classList.add('snap-keep')); }
 	const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-	const small = (innerWidth || screen.width) < 900;
-	const weak = (navigator.deviceMemory && navigator.deviceMemory < 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4);
-	let use3d = !reduced && !small && !weak && !!window.THREE;
-	if (use3d) {
-		try {
-			const test = document.createElement('canvas');
-			use3d = !!(test.getContext('webgl2') || test.getContext('webgl'));
-		} catch (e) { use3d = false; }
-	}
-	if (!use3d) document.documentElement.classList.add('no-3d');
-
+	let use3d = false;
 	const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 	const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 	const lerp = (a, b, t) => a + (b - a) * t;
@@ -711,17 +876,6 @@ footer { background: var(--deep); color: var(--on-deep-soft); padding: clamp(44p
 		box.replaceChildren(video);
 	});
 
-	// Light bubbles for the lighter version
-	if (!use3d && !reduced) {
-		const holder = document.querySelector('.bubbles');
-		for (let i = 0; i < 14; i++) {
-			const b = document.createElement('i');
-			const s = 2 + Math.random() * 5;
-			b.style.cssText = `left:${Math.random() * 100}%;width:${s}px;height:${s}px;animation-duration:${16 + Math.random() * 22}s;animation-delay:-${Math.random() * 30}s`;
-			holder.appendChild(b);
-		}
-	}
-
 	let scrollP = 0;     // whole page, 0 to 1
 	let systemP = 0;     // inside the pinned chapter, 0 to 1
 	let activePart = -1;
@@ -730,7 +884,9 @@ footer { background: var(--deep); color: var(--on-deep-soft); padding: clamp(44p
 		if (i === activePart) return;
 		activePart = i;
 		parts.forEach((p, n) => p.classList.toggle('on', n === i));
-		rail.forEach((b, n) => { b.classList.toggle('on', n === i); });
+		rail.forEach((b, n) => { b.classList.toggle('on', n === i);
+			b.setAttribute('aria-pressed', String(n === i));
+			if (!use3d) b.style.setProperty('--fill', i === n ? 1 : 0); });
 		roleText.textContent = parts[i].dataset.role;
 	}
 
@@ -750,7 +906,7 @@ footer { background: var(--deep); color: var(--on-deep-soft); padding: clamp(44p
 			const r = frame.getBoundingClientRect();
 			const seen = clamp(1 - (r.top - innerHeight * .12) / (innerHeight * .78));
 			if (use3d) frame.style.clipPath = `inset(${(1 - seen) * 13}% ${(1 - seen) * 14}% ${(1 - seen) * 13}% ${(1 - seen) * 14}% round 6px)`;
-			photo.style.transform = `translateY(${-14 * clamp((innerHeight - r.top) / (innerHeight + r.height))}%)`;
+			if (!reduced) photo.style.transform = `translateY(${-14 * clamp((innerHeight - r.top) / (innerHeight + r.height))}%)`;
 		}
 
 		if (use3d) {
@@ -808,23 +964,59 @@ footer { background: var(--deep); color: var(--on-deep-soft); padding: clamp(44p
 	const jump = i => {
 		const r = system.getBoundingClientRect();
 		const travel = r.height - innerHeight;
+		if (!use3d) {
+			setPart(i);
+			const selector = document.getElementById('rail');
+			if (selector.getBoundingClientRect().top > innerHeight * .32 || selector.getBoundingClientRect().top < 70) {
+				selector.scrollIntoView({block:'start', behavior:reduced ? 'instant' : 'smooth'});
+			}
+			return;
+		}
 		const target = scrollY + r.top + travel * (.22 + (i + .32) / 5 * .76);
 		scrollTo({ top: target, behavior: 'smooth' });
 	};
 	rail.forEach((b, i) => b.addEventListener('click', () => jump(i)));
 	document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => {
-		if (!use3d) return;
 		e.preventDefault();
 		jump(+a.dataset.go);
 	}));
 
+	function fallback() {
+		use3d = false;
+		document.documentElement.classList.add('no-3d');
+		document.documentElement.classList.remove('scene-pending');
+		system.querySelector('.system-pin').classList.add('enhanced');
+		system.classList.remove('past-intro');
+		frame.style.clipPath = '';
+		activePart = -1;
+		setPart(0);
+		onScroll();
+		// Only add the floating bubbles once.
+		if (!reduced && !document.querySelector('.bubbles i')) {
+			const holder = document.querySelector('.bubbles');
+			for (let i = 0; i < 14; i++) {
+				const b = document.createElement('i');
+				const s = 2 + Math.random() * 5;
+				b.style.cssText = `left:${Math.random() * 100}%;width:${s}px;height:${s}px;animation-duration:${16 + Math.random() * 22}s;animation-delay:-${Math.random() * 30}s`;
+				holder.appendChild(b);
+			}
+		}
+	}
 	onScroll();
-	if (!use3d) return;
+	if (!window.sceneReady || !(await window.sceneReady) || innerWidth < 900 || innerHeight < 535) {
+		fallback();
+		return;
+	}
+	use3d = true;
+	onScroll();
 
 	// ---------- The 3D scene: racks, water, sensors, equipment, farm record ----------
 	const T = THREE;
 	const canvas = document.getElementById('stage');
-	const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+	let renderer;
+	try { renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
+	catch { fallback(); return; }
+	document.documentElement.classList.remove('scene-pending');
 	renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 	renderer.outputColorSpace = T.SRGBColorSpace;
 	renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -1560,16 +1752,29 @@ footer { background: var(--deep); color: var(--on-deep-soft); padding: clamp(44p
 	const clock = new T.Clock();
 	const col = new T.Color();
 	let running = true;
-	document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) { clock.getDelta(); tick(); } });
+	canvas.addEventListener('webglcontextlost', () => {
+		if (use3d) { running = false; fallback(); }
+	});
+	addEventListener('resize', () => {
+		if (use3d && (innerWidth < 900 || innerHeight < 535)) { running = false; fallback(); }
+	});
+	document.addEventListener('visibilitychange', () => { running = use3d && !document.hidden; if (running) { clock.getDelta(); tick(); } });
 
 	// Stop drawing when the scene is covered by light chapters
-	const covers = [...document.querySelectorAll('.surface, .research, .film, .close-cta, footer')];
-	const isCovered = () => covers.some(s => { const r = s.getBoundingClientRect(); return r.top <= 0 && r.bottom >= innerHeight; });
+	const recordChapter = document.querySelector('.trace');
+	const audienceChapter = document.querySelector('.partner-section');
+	const covers = [...document.querySelectorAll('.surface-zone, .film, .close-cta, footer')];
+	const isCovered = () => {
+		const top = recordChapter.getBoundingClientRect().top;
+		const bottom = audienceChapter.getBoundingClientRect().bottom;
+		if (top <= 0 && bottom >= innerHeight) return true;
+		return covers.some(s => { const r = s.getBoundingClientRect(); return r.top <= 0 && r.bottom >= innerHeight; });
+	};
 
 	function tick() {
 		if (!running) return;
 		requestAnimationFrame(tick);
-		if (isCovered()) return;
+		if (!use3d || isCovered()) return;
 		draw();
 	}
 

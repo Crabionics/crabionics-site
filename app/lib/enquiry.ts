@@ -1,6 +1,7 @@
 export const topics = {
-  production: "Pond / finishing partnership",
-  market: "Buyer / cluster requirements",
+  production: "Pond partnership",
+  finishing: "Finishing project",
+  market: "Buyer / processor requirements",
   technical: "Technical scope",
   research: "Research partnership",
   "aquaos-beta": "AquaOS operator early-access interest",

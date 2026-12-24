@@ -18,7 +18,7 @@
 	}[page];
 	const top = [
 		['system', '/system', 'Technology'],
-		['producers', '/producers', 'Producers'],
+		['producers', '/producers', 'Partners'],
 		['aquaos', '/aquaos', 'AquaOS'],
 		['validation', '/validation', 'Research'],
 		['resources', '/resources', 'Resources'],
@@ -158,10 +158,19 @@ ${nodes.map(([k, h, t, d, c], i) => `<a class="node ${c}${k === here ? ' here' :
 		btn.parentElement.replaceChildren(video);
 	}));
 
+	for (const icon of document.querySelectorAll('.arrow')) {
+		if (icon.textContent.trim() === '↗') {
+			icon.classList.add('diagonal');
+			icon.setAttribute('aria-hidden','true');
+			icon.textContent = '';
+		}
+	}
+
 	// Forms in this preview don't send anything; on the live site live.js sends them instead
 	if (!window.crabLive) {
 		document.querySelectorAll('form.form').forEach(f => f.addEventListener('submit', e => {
 			e.preventDefault();
+			f.querySelector('.form-done').textContent = 'This preview does not send information.';
 			f.classList.add('sent');
 			f.querySelector('.form-done')?.focus?.();
 		}));
@@ -170,19 +179,52 @@ ${nodes.map(([k, h, t, d, c], i) => `<a class="node ${c}${k === here ? ' here' :
 		});
 	}
 
-	// Contact topics pick the form's subject; links like /contact/#market land on it
+	// Keep the enquiry and its question aligned with links, history and manual choices.
 	const topicSel = document.querySelector('select[name="topic"]');
 	if (topicSel) {
-		const links = [...document.querySelectorAll('.topics a')];
-		const pick = hash => {
-			const a = links.find(l => l.hash === hash);
-			if (!a) return;
-			links.forEach(l => l.classList.toggle('on', l === a));
-			topicSel.value = a.dataset.topic;
+		const prompts = {
+			production: 'Where is your pond and what do you record today? Would a field visit or a call in Odia help you get started?',
+			finishing: 'What size and condition arrive each week? How long is each box occupied and which crabs does your buyer accept?',
+			market: 'Which species, grade, condition and weekly quantity do you buy? Where and when do you take delivery?',
+			technical: 'What equipment do you use, and which measurement or equipment response do you need to check?',
+			research: 'Which practice would you compare, against what baseline, and which outcome would change your decision?',
+			'aquaos-beta': 'Do you manage ponds, individual boxes or both? Which routine would you like to try?',
+			institutions: 'Which area and how many farms are involved? Who could help collect the records and who would review them?',
+			investors: 'Which part of the business interests you and what would you like to review with our team?'
 		};
-		links.forEach(a => a.addEventListener('click', () => pick(a.hash)));
-		topicSel.addEventListener('change', () => links.forEach(l => l.classList.toggle('on', l.dataset.topic === topicSel.value)));
-		if (location.hash) { pick(location.hash); addEventListener('load', () => document.getElementById('enquiry')?.scrollIntoView()); }
+		const links = [...document.querySelectorAll('.topics a')];
+		const update = () => {
+			for (const link of links) {
+				const selected = link.dataset.topic === topicSel.value;
+				link.classList.toggle('on', selected);
+				if (selected) link.setAttribute('aria-current', 'true');
+				else link.removeAttribute('aria-current');
+			}
+			document.getElementById('topic-help').textContent = prompts[topicSel.value];
+		};
+		const follow = () => {
+			const topic = links.find(link => link.hash === location.hash)?.dataset.topic;
+			if (topicSel.disabled) return;
+			if (topic || !location.hash) topicSel.value = topic || 'production';
+			update();
+			if (topic) topicSel.form.scrollIntoView({block: 'start', behavior: 'instant'});
+		};
+		links.forEach(link => link.addEventListener('click', () => {
+			if (location.hash === link.hash) follow();
+		}));
+		topicSel.addEventListener('change', () => {
+			update();
+			history.replaceState(history.state, '', '#' + topicSel.value);
+		});
+		addEventListener('hashchange', follow);
+		follow();
+		if (location.hash) addEventListener('load', follow, {once:true});
+	}
+	const interest = document.querySelector('select[name="interest"]');
+	if (interest) {
+		const product = new URLSearchParams(location.search).get('product');
+		if (product === 'crabee') interest.value = 'Pond records with Crabee';
+		if (product === 'crabdesk') interest.value = 'Box operations with CrabDesk';
 	}
 
 	// Scroll-driven bits: nav tone, steps filling, pictures drifting, current tab and contents link

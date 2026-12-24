@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	const path = location.pathname.replace(/\/$/, '') || '/';
 
 	// Journey counts (/api/funnel): the same pages, events and sources as the old JourneyMetrics component
-	const pages = { '/': 'home', '/producers': 'producers', '/aquaos': 'aquaos', '/demo': 'demo', '/early-access': 'early-access', '/contact': 'contact', '/resources': 'resources' };
+	const pages = { '/': 'home', '/producers': 'producers', '/aquaos': 'aquaos', '/demo': 'demo', '/early-access': 'early-access', '/contact': 'contact', '/resources': 'resources', '/validation': 'validation', '/investors': 'investors' };
 	let source = 'direct';
 	try {
 		const saved = sessionStorage.getItem('crabionics:source');
@@ -25,9 +25,21 @@ document.addEventListener('DOMContentLoaded', () => {
 	};
 	journey('view');
 	document.addEventListener('click', e => {
-		const href = e.target.closest?.('a')?.getAttribute('href') || '';
+		const link = e.target.closest?.('a');
+		const href = link?.getAttribute('href') || '';
+		const audience = link?.dataset.audience;
+		if (['grower', 'finisher', 'buyer', 'research', 'programme'].includes(audience)) journey('audience_' + audience);
 		if (['/early-access', '/contact', '/aquaos', '/demo'].some(r => href.startsWith(r))) journey('journey_click');
 	});
+
+	// Count actual playback once per film. Do not collect any form or calculator values.
+	const played = new WeakSet();
+	document.addEventListener('playing', e => {
+		const video = e.target;
+		if (!video.matches?.('.film-box video') || played.has(video)) return;
+		played.add(video);
+		journey('demo_start');
+	}, true);
 
 	// Vercel Web Analytics and Speed Insights, with query strings and fragments removed, and nothing sent under Do Not Track
 	// Only on Vercel: the scripts don't exist on a local dev server
@@ -69,7 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
 		if (!enquiry.reportValidity()) return;
 		journey('form_attempt');
 		const data = { topic: value(enquiry, 'topic'), name: value(enquiry, 'name'), email: value(enquiry, 'email'), organisation: value(enquiry, 'organisation'), region: value(enquiry, 'region'), role: value(enquiry, 'role'), message: value(enquiry, 'message'), website: value(enquiry, 'website') };
-		const mail = `mailto:info@crabionics.com?subject=${encodeURIComponent('Website enquiry')}&body=${encodeURIComponent(`Name: ${data.name}\nOrganisation: ${data.organisation}\nRegion: ${data.region}\nRole: ${data.role}\n\n${data.message}`)}`;
+		const mail = `mailto:info@crabionics.com?subject=${encodeURIComponent('Website enquiry · ' + data.topic)}&body=${encodeURIComponent(`Name: ${data.name}\nOrganisation: ${data.organisation}\nRegion: ${data.region}\nRole: ${data.role}\n\n${data.message}`)}`;
 		const button = enquiry.querySelector('button[type="submit"]');
 		button.disabled = true;
 		try {
