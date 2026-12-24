@@ -467,7 +467,7 @@ footer { background: var(--deep); color: var(--on-deep-soft); padding: clamp(44p
 @media(max-width:700px) {
   .no-3d .hero-measures {font-size:clamp(9px,2.66vw,11px);gap:8px;white-space:nowrap;padding:6px 9px}
   .hero-title {padding-top:clamp(104px,21svh,310px)}
-  .hero-art::before {mask-image:linear-gradient(0deg,#000 78%,transparent 90%)}
+  .hero-art::before {mask-image:linear-gradient(0deg,transparent 20%,#000 40%,#000 73%,transparent 90%)}
 }
 @media(prefers-reduced-motion:no-preference) {
   .hero-measures {animation:fade .55s .35s both}
@@ -574,7 +574,7 @@ footer { background: var(--deep); color: var(--on-deep-soft); padding: clamp(44p
 		<div class="hero-art" aria-hidden="true"></div>
 		<div class="hero-meta mono"><span>Mud-crab aquaculture &nbsp; / &nbsp; Odisha, India</span><span>Biology × Engineering × Software</span></div>
 		<div class="hero-title">
-			<div class="hero-measures"><span>SAMPLE · 92 POND DAYS</span><i></i><span>52 DAYS IN BOX</span></div>
+			<div class="hero-measures"><span>SAMPLE · POND 92 DAYS</span><i></i><span>BOX 52 DAYS</span></div>
       <a class="hero-link" href="#connected-record"><span class="dot"></span>Follow one crab from pond to box <span class="arrow down" aria-hidden="true">↓</span></a>
       <h1>
 			<span class="reveal-line"><span>Built around the crab.</span></span>
@@ -592,9 +592,8 @@ footer { background: var(--deep); color: var(--on-deep-soft); padding: clamp(44p
 		</div>
 	</section>
 
-	<div id="aquaos-core">
-<section class="trace" id="connected-record" aria-labelledby="trace-title" data-tone="deep" data-sample-record>
-  <div class="trace-copy">
+	<section class="trace" id="connected-record" aria-labelledby="trace-title" data-tone="deep" data-sample-record>
+  <div class="trace-copy" id="aquaos-core">
     <span class="mono">AquaOS &nbsp; / &nbsp; Interactive example</span>
     <h2 id="trace-title">One pond batch.<span>One crab’s story.</span></h2>
     <p>A pond farmer records a batch in Crabee. A finishing operator records each crab in CrabDesk. AquaOS connects the two histories.</p>
@@ -616,12 +615,11 @@ footer { background: var(--deep); color: var(--on-deep-soft); padding: clamp(44p
         <div><small data-reading>Intake weight</small><b data-reading>425.1 g</b></div>
         <div><small data-reading>Latest weight</small><b data-reading>475.9 g</b></div>
       </div>
-      <p class="trace-detail" data-reading>Across 52 days in the finishing unit, the operator recorded one moult. The two readings show a 50.8 g change in weight.</p>
+      <p class="trace-detail" data-reading>Across 52 days in the finishing unit, the operator recorded one moult. The two readings show a 50.8 g change in weight.</p>
       <p class="trace-source" data-reading>CrabDesk &nbsp;/&nbsp; Box A, weight and moult records</p>
     </div>
   </div>
 </section>
-	</div>
 
 <section class="who partner-section" id="partners" data-tone="light">
   <div class="split">
@@ -1670,28 +1668,38 @@ footer { background: var(--deep); color: var(--on-deep-soft); padding: clamp(44p
 		pc.lineWidth = 3;
 		pc.strokeRect(2, 2, w - 4, h - 4);
 		pc.fillStyle = '#6ce1da';
-		pc.font = '600 40px Manrope, Arial';
+		pc.font = '600 44px Manrope, Arial';
 		pc.fillText('AquaOS', 48, 78);
 		pc.fillStyle = '#a7c3cc';
-		pc.font = '500 23px "JetBrains Mono", monospace';
+		pc.font = '500 27px "JetBrains Mono", monospace';
 		pc.textAlign = 'right';
-		pc.fillText('AI PREDICTION & PREVENTION', w - 48, 74);
+		pc.fillText('CRAB A  /  SAMPLE RECORD', w - 48, 74);
 		pc.textAlign = 'left';
 		pc.fillRect(48, 104, w - 96, 1.5);
-		const rows = ['Habitat', 'Water', 'Sensors', 'Equipment', 'Farm records'];
-		rows.forEach((label, i) => {
-			const y = 164 + i * 76;
+		// Follow the same anonymous sample shown in the interactive record.
+		const rows = [
+			['Pond batch B', '92 days'],
+			['Transfer interval', '2 days'],
+			['Box A at intake', '425.1 g'],
+			['Finishing', '52 days · 1 moult'],
+			['Latest weight', '475.9 g']
+		];
+		rows.forEach(([label, value], i) => {
+			const y = 165 + i * 84;
+			const progress = smooth(.04 + i * .13, .4 + i * .13, show);
+			pc.save();
+			pc.globalAlpha = progress;
+			pc.translate(0, (1 - progress) * 16);
 			pc.fillStyle = '#eaf6f8';
-			pc.font = '500 28px Manrope, Arial';
+			pc.font = '500 36px Manrope, Arial';
 			pc.fillText(label, 48, y + 10);
-			pc.fillStyle = 'rgba(108, 225, 218, .15)';
-			pc.fillRect(320, y - 14, w - 368, 26);
 			pc.fillStyle = '#6ce1da';
-			for (let t = 0; t < 26; t++) {
-				if ((t * 7 + i * 3) % 5 === 0) continue;
-				if (t / 26 > show * 1.12 - i * .03) break;
-				pc.fillRect(322 + t * ((w - 372) / 26), y - 12, (w - 372) / 26 - 5, 22);
-			}
+			pc.font = '600 38px Manrope, Arial';
+			pc.textAlign = 'right';
+			pc.fillText(value, w - 48, y + 10);
+			pc.fillStyle = 'rgba(108, 225, 218, .2)';
+			pc.fillRect(48, y + 36, (w - 96) * progress, 2);
+			pc.restore();
 		});
 		panelTex.needsUpdate = true;
 	}

@@ -10,7 +10,7 @@
       'The receiving team links the source batch to an individual box and weighs the crab for the first time.',
       'AquaOS  /  Batch B to Box A'],
     ['Intake weight', '425.1 g', 'Latest weight', '475.9 g',
-      'Across 52 days in the finishing unit, the operator recorded one moult. The two readings show a 50.8 g change in weight.',
+      'Across 52 days in the finishing unit, the operator recorded one moult. The two readings show a 50.8 g change in weight.',
       'CrabDesk  /  Box A, weight and moult records']
   ];
   const tabs = record.querySelector('.trace-tabs');
