@@ -8,19 +8,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/new/site.css?v=16">
+<link rel="stylesheet" href="/new/site.css?v=18">
 <link rel="canonical" href="https://www.crabionics.com/early-access">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Crabionics">
 <meta property="og:title" content="Early access · Crabionics">
 <meta property="og:description" content="Explore CrabDesk and help shape AquaOS. Register your farm setting and the daily routine you want to improve.">
 <meta property="og:url" content="https://www.crabionics.com/early-access">
-<meta property="og:image" content="https://www.crabionics.com/new/assets/crabionics-launch-og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Crabionics — Built around the crab. Connected by design.">
+<meta property="og:image" content="https://www.crabionics.com/new/assets/poster-v2-desktop.webp">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="CrabDesk and Moltie sample data.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://www.crabionics.com/new/assets/crabionics-launch-og.png">
+<meta name="twitter:image" content="https://www.crabionics.com/new/assets/poster-v2-desktop.webp">
 <script src="/new/logo.js?v=17"></script>
 </head>
 <body data-page="early-access">
@@ -30,7 +30,7 @@
 			<div>
 				<div class="crumb mono"><a href="/">Home</a><span class="sep">/</span><a href="/aquaos">AquaOS</a><span class="sep">/</span><span>Operator early-access interest</span></div>
 				<h1><span class="hero-line"><span>Explore Crabee and CrabDesk.</span></span><span class="hero-line"><span class="accent">Help shape AquaOS.</span></span></h1>
-				<p class="lede hero-fade">CrabDesk is a functional RAS grow-out prototype; Crabee is a separate pond-management prototype. Register with your farm setting and the daily routine you want to improve. We will discuss the right guided demonstration or pilot scope.</p>
+				<p class="lede hero-fade">Choose a guided introduction to pond records in Crabee, individual boxes in CrabDesk or the connected AquaOS prototype.</p>
 				<div class="actions hero-fade">
 					<a class="btn primary" href="#register">Register interest <span class="arrow r">↓</span></a>
 					<a class="btn ghost" href="/demo">Watch the product film <span class="arrow">↗</span></a>
@@ -47,7 +47,7 @@
 			<div class="sec-copy">
 				<span class="tag"><i></i>Register interest</span>
 				<h2 class="rise">Tell us about your<br><span class="accent">team and routine.</span></h2>
-				<p class="lede">CrabDesk supports RAS grow-out workflows at prototype stage. Crabee is the separate pond-management prototype within AquaOS. Registration starts a fit conversation; software access follows an agreed pilot scope and invitation.</p>
+				<p class="lede">Tell us what you already record and where you need help. Confirm your email after registering. Our team will review which demonstration fits your setting.</p>
 				<div class="steps v stagger" style="margin-top: 30px">
 					<div class="step"><small>01</small><h3>Confirm your email.</h3></div>
 					<div class="step"><small>02</small><h3>We review your setting</h3><p>and the routine you want to improve.</p></div>
@@ -55,25 +55,27 @@
 				</div>
 			</div>
 			<form class="form fade-up" aria-label="Early-access interest" novalidate>
-				<div class="field"><label for="name">Your name <em>*</em></label><input id="name" name="name" autocomplete="name" required></div>
-				<div class="field"><label for="email">Email address <em>*</em></label><input id="email" name="email" type="email" autocomplete="email" required></div>
-				<div class="field"><label for="role">Your role <em>*</em></label><input id="role" name="role" required></div>
-				<div class="field"><label for="region">Operating region <em>*</em></label><input id="region" name="region" required></div>
+				<div class="field"><label for="name">Your name <em>*</em></label><input id="name" name="name" maxlength="100" autocomplete="name" required></div>
+				<div class="field"><label for="email">Email address <em>*</em></label><input id="email" name="email" maxlength="254" type="email" autocomplete="email" required></div>
+				<div class="field"><label for="role">Your role <em>*</em></label><input id="role" name="role" maxlength="100" required></div>
+				<div class="field"><label for="region">Operating region <em>*</em></label><input id="region" name="region" maxlength="100" required></div>
 				<div class="field full">
 					<label for="interest">What interests you most?</label>
 					<select id="interest" name="interest">
 						<option>Connected daily operations with AquaOS</option>
+						<option>Pond records with Crabee</option>
+						<option>Box operations with CrabDesk</option>
 						<option>Controlled finishing</option>
 						<option>Buyer / cluster partnership</option>
 						<option>Research collaboration</option>
 					</select>
 				</div>
-				<div class="field full"><label for="setting">Your setting and daily routine <span class="soft" style="font-weight: 500">(optional)</span></label><textarea id="setting" name="setting" placeholder="Site or production system, current records, and the daily task you want to improve."></textarea></div>
+				<div class="field full"><label for="setting">Your setting and daily routine <span class="soft" style="font-weight: 500">(optional)</span></label><textarea id="setting" name="setting" maxlength="500" placeholder="Site or production system, current records, and the daily task you want to improve."></textarea></div>
 				<div class="hp" aria-hidden="true"><label for="website">Leave empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
 				<label class="check full"><input type="checkbox" name="consent" required><span>I agree that Crabionics may use these details to contact me about early access. <a href="/privacy">Privacy policy</a></span></label>
 				<label class="check full"><input type="checkbox" name="updates"><span>Also send me occasional beta progress updates (optional).</span></label>
 				<div class="form-foot full"><span></span><button class="btn primary" type="submit">Register early-access interest <span class="arrow">↗</span></button></div>
-				<p class="form-done" tabindex="-1" role="status">Preview only: this design page doesn’t send anything. On the live site this registers your interest and sends a confirmation email.</p>
+				<p class="form-done" tabindex="-1" role="status"></p>
 			</form>
 		</div>
 	</section>
@@ -106,7 +108,7 @@
 		</div>
 	</section>
 </main>
-<script src="/new/live.js"></script>
-<script src="/new/site.js?v=16"></script>
+<script src="/new/live.js?v=18"></script>
+<script src="/new/site.js?v=18"></script>
 </body>
 </html>

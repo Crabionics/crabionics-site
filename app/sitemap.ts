@@ -15,6 +15,7 @@ const publicRoutes = [
   "/investors",
   "/solutions",
   "/resources",
+  "/resources/mud-crab-farm-records",
   ...solutions
     .filter((solution) => solution.slug !== "aquaos")
     .map((solution) => `/solutions/${solution.slug}`),
@@ -25,7 +26,7 @@ const publicRoutes = [
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return publicRoutes.map((path) => ({
+  return Array.from(new Set(publicRoutes)).map((path) => ({
     url: `${baseUrl}${path === "/" ? "" : path}`,
     changeFrequency: path.startsWith("/resources") ? "monthly" : "yearly",
     priority:
